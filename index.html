@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="pine">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#061012" />
+  <title>江海冬夜 — 致倪江涵的圣诞树</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 3D 星尘冷杉与夜海水面全屏画布 -->
+  <canvas id="sceneCanvas" class="scene-canvas" aria-label="可旋转的3D圣诞树画布，包含23颗可点击拆封的挂饰"></canvas>
+
+  <!-- 挂饰悬停极简微标 -->
+  <div id="hoverChip" class="hover-chip" role="status" aria-live="polite"></div>
+
+  <!-- 顶部极简角标 -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span id="brandNames" class="brand-names">石群海 · 倪江涵</span>
+      <span id="brandDate" class="brand-date">2026.12.25</span>
+    </div>
+    <div class="hud-actions">
+      <span id="progressReadout" class="progress-readout">已点亮 <strong>0 / 23</strong></span>
+      <button id="musicBtn" class="icon-toggle" type="button" aria-pressed="false" aria-label="播放或暂停八音盒音乐">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V6l11-2v12" />
+          <circle cx="6.5" cy="18" r="2.5" />
+          <circle cx="17.5" cy="16" r="2.5" />
+        </svg>
+        <span id="musicLabel">八音盒</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 序幕覆盖层 -->
+  <section id="prologue" class="prologue" aria-label="圣诞序幕">
+    <h1 id="prologueTitle" class="prologue-title">致 倪江涵</h1>
+    <p id="prologueSub" class="prologue-sub">2026年12月25日，把一整片冬夜和廿三颗光点留给你</p>
+    <button id="igniteBtn" class="btn-ignite" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l2.1 6.4L20.5 12l-6.4 2.1L12 20.5l-2.1-6.4L3.5 12l6.4-2.1z" />
+      </svg>
+      <span id="igniteBtnText">点亮这棵树</span>
+    </button>
+  </section>
+
+  <!-- 静默轻提示 -->
+  <div id="ambientHint" class="ambient-hint" aria-hidden="true">左右拖动旋转视角，轻触树上的玻璃光球拆封</div>
+
+  <!-- 底部极简导览栏（4 个克制操作） -->
+  <nav id="controlDock" class="control-dock" aria-label="圣诞树互动栏">
+    <button id="themeBtn" class="dock-btn" type="button" title="切换光影氛围">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      </svg>
+      <span id="themeLabel">冬夜松林</span>
+    </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button id="wishBtn" class="dock-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-opacity="0.35" />
+        <path d="M12 4.5l1.8 5.7 5.7 1.8-5.7 1.8L12 19.5l-1.8-5.7L4.5 12l5.7-1.8z" />
+      </svg>
+      <span>挂一颗心愿</span>
+    </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button id="letterBtn" class="dock-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </svg>
+      <span>拆开圣诞信</span>
+    </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button id="stardustBtn" class="dock-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.3 6.3l2.1 2.1M15.6 15.6l2.1 2.1M17.7 6.3l-2.1 2.1M8.4 15.6l-2.1 2.1" />
+      </svg>
+      <span>轻放星尘</span>
+    </button>
+  </nav>
+
+  <!-- 暗夜信签抽屉 -->
+  <aside id="noteDrawer" class="note-drawer" role="dialog" aria-modal="false" aria-labelledby="noteTitle">
+    <div class="note-head">
+      <span id="noteIndex" class="note-index">No. 01 / 23</span>
+      <button id="noteCloseBtn" class="close-btn" type="button" aria-label="关闭信签">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <h2 id="noteTitle" class="note-title">江水入海</h2>
+    <div class="note-rule" aria-hidden="true"></div>
+    <p id="noteBody" class="note-body"></p>
+    <div class="note-foot">
+      <span id="noteTag" class="note-tag">初遇</span>
+      <div id="noteNav" class="note-nav">
+        <button id="prevNoteBtn" class="nav-arrow" type="button" aria-label="上一颗挂饰">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <button id="nextNoteBtn" class="nav-arrow" type="button" aria-label="下一颗挂饰">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 许愿模态框 -->
+  <div id="wishModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishDialogTitle">
+    <div class="wish-dialog">
+      <div class="dialog-head">
+        <h2 id="wishDialogTitle" class="dialog-title">挂一颗心愿</h2>
+        <button id="wishCloseBtn" class="close-btn" type="button" aria-label="关闭许愿面板">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <p class="dialog-desc">写下你二十三岁圣诞节的一个小愿望，它会化作一颗白金星升上树梢。</p>
+      <form id="wishForm" novalidate>
+        <textarea
+          id="wishInput"
+          class="wish-input"
+          maxlength="80"
+          placeholder="比如：今年冬天想和石群海一起看一场雪……"
+        ></textarea>
+        <div class="wish-meta">
+          <span id="wishError" class="wish-error" role="alert"></span>
+          <span id="wishCount" class="wish-count">0 / 80</span>
+        </div>
+        <div class="wish-actions">
+          <button id="wishCancelBtn" class="btn-ghost" type="button">收起</button>
+          <button class="btn-primary" type="submit">升上树梢</button>
+        </div>
+      </form>
+      <div id="wishList" class="wish-list" hidden>
+        <div class="wish-list-head">已经挂上树梢的心愿</div>
+        <div id="wishListItems"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 压轴火漆情书模态框 -->
+  <div id="letterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="圣诞情书">
+    <div id="letterStage" class="letter-stage">
+      <!-- 阶段一：火漆封缄信封 -->
+      <div id="envelopeCard" class="envelope-card">
+        <svg class="envelope-flap-line" viewBox="0 0 440 165" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0 L220 154 L440 0" fill="none" stroke="rgba(120,96,68,0.22)" stroke-width="1" />
+        </svg>
+        <button id="envelopeCloseBtn" class="close-btn envelope-close" type="button" aria-label="收起信封">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <span id="envelopeTo" class="envelope-to">倪江涵 · 亲启</span>
+        <button id="waxSealBtn" class="wax-seal-btn" type="button" aria-label="轻触火漆印章拆封">海 · 涵</button>
+        <span class="envelope-hint">轻触火漆拆封</span>
+      </div>
+
+      <!-- 阶段二：展开的棉纸情书 -->
+      <article id="letterPaper" class="letter-paper">
+        <button id="letterCloseBtn" class="close-btn letter-close" type="button" aria-label="合上情书">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <h2 id="letterSalutation" class="letter-salutation">亲爱的江涵：</h2>
+        <div id="letterBody" class="letter-body"></div>
+        <footer class="letter-signoff">
+          <p id="letterClosing" class="letter-closing">永远偏向你这一边的，</p>
+          <p id="letterSignature" class="letter-signature">石群海</p>
+          <p id="letterDate" class="letter-date">2026年12月25日 · 圣诞夜</p>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <!-- Toast 轻反馈 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 顺序加载经典脚本，兼容直接双击 file:// 打开 -->
+  <script src="content.js"></script>
+  <script src="audio.js"></script>
+  <script src="tree-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
