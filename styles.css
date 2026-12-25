@@ -1,0 +1,1133 @@
+/* ============================================================
+ * 《江海冬夜》视觉系统与样式
+ * 三套氛围变量：pine（冬夜松林）/ aurora（极光星海）/ candle（暖烛平安夜）
+ * ============================================================ */
+
+:root {
+  --bg-deep: #061012;
+  --surface-glass: rgba(9, 22, 24, 0.72);
+  --surface-panel: rgba(8, 20, 22, 0.86);
+  --accent: #e8c988;
+  --accent-soft: rgba(232, 201, 136, 0.24);
+  --accent-strong: #f2dfb3;
+  --accent-warm: #c89446;
+  --crimson: #9e2a3b;
+  --ink: #f2ece1;
+  --ink-muted: #9eb0b1;
+  --rule: rgba(232, 201, 136, 0.2);
+
+  --paper-bg: #f6f0e6;
+  --paper-bg-deep: #ebe2d2;
+  --paper-ink: #2c241d;
+  --paper-muted: #6c5d4f;
+  --paper-rule: rgba(120, 96, 68, 0.24);
+
+  --font-display: "Noto Serif SC", "Songti SC", "STSong", "Cormorant Garamond", Georgia, serif;
+  --font-latin: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
+  --font-ui: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="aurora"] {
+  --bg-deep: #050c18;
+  --surface-glass: rgba(7, 20, 36, 0.72);
+  --surface-panel: rgba(6, 18, 32, 0.86);
+  --accent: #b8e3dd;
+  --accent-soft: rgba(130, 210, 206, 0.24);
+  --accent-strong: #e2f5f2;
+  --accent-warm: #6bbec8;
+  --ink: #edf4f4;
+  --ink-muted: #97aeb8;
+  --rule: rgba(154, 218, 216, 0.22);
+}
+
+[data-theme="candle"] {
+  --bg-deep: #120c0a;
+  --surface-glass: rgba(26, 15, 12, 0.74);
+  --surface-panel: rgba(22, 13, 10, 0.88);
+  --accent: #f0b96b;
+  --accent-soft: rgba(240, 185, 107, 0.25);
+  --accent-strong: #fae0b0;
+  --accent-warm: #d48946;
+  --ink: #f5ece0;
+  --ink-muted: #b7a190;
+  --rule: rgba(240, 185, 107, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* 浏览器原生细节主题化 */
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+input::selection,
+textarea::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 全屏 3D 圣诞树画布 */
+.scene-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  z-index: 1;
+}
+
+.scene-canvas:active {
+  cursor: grabbing;
+}
+
+/* ============================================================
+ * 悬停微标（极简浮现，无冗余框感）
+ * ============================================================ */
+.hover-chip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 14;
+  pointer-events: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-panel);
+  border: 1px solid var(--rule);
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 16px));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.hover-chip.visible {
+  opacity: 1;
+}
+
+/* ============================================================
+ * 顶部极简角标（点亮后清晰显现，不抢树体）
+ * ============================================================ */
+.hud-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+}
+
+.app-ignited .hud-top {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hud-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.brand-names {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.brand-date {
+  font-family: var(--font-latin);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  pointer-events: auto;
+}
+
+.progress-readout {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-readout strong {
+  color: var(--accent);
+  font-weight: 500;
+  margin-left: 3px;
+}
+
+.icon-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface-glass);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+.icon-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.icon-toggle svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.icon-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ============================================================
+ * 序幕覆盖层 —— 落于画面中下部黄金视觉位，保留树影呼吸感
+ * ============================================================ */
+.prologue {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px 11vh;
+  text-align: center;
+  background: radial-gradient(
+    ellipse 70% 48% at 50% 82%,
+    rgba(4, 10, 12, 0.72) 0%,
+    rgba(4, 10, 12, 0.18) 65%,
+    rgba(4, 10, 12, 0) 100%
+  );
+  transition: opacity 0.9s var(--ease-out-expo), visibility 0.9s ease;
+}
+
+.app-ignited .prologue {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.prologue-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 5vw, 3.6rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: var(--ink);
+  line-height: 1.25;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+
+.prologue-sub {
+  margin: 14px 0 30px;
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.8vw, 1.04rem);
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  max-width: 34em;
+  line-height: 1.7;
+}
+
+.btn-ignite {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 201, 136, 0.58);
+  background: rgba(12, 28, 30, 0.45);
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  text-indent: 0.1em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+  transition: background 0.35s var(--ease-out-expo), border-color 0.35s ease, transform 0.35s var(--ease-out-expo);
+}
+
+.btn-ignite:hover {
+  background: rgba(232, 201, 136, 0.15);
+  border-color: var(--accent-strong);
+  transform: translateY(-2px);
+}
+
+.btn-ignite:active {
+  transform: translateY(0);
+}
+
+.btn-ignite svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  fill: none;
+}
+
+/* ============================================================
+ * 轻提示文字（点亮后静默浮现在导览栏上方）
+ * ============================================================ */
+.ambient-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  z-index: 9;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgba(242, 236, 225, 0.62);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.app-ignited .ambient-hint.visible {
+  opacity: 1;
+}
+
+/* ============================================================
+ * 底部极简导览栏（4 个克制操作，美术馆底栏气质）
+ * ============================================================ */
+.control-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--surface-glass);
+  border: 1px solid var(--rule);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s var(--ease-out-expo) 0.35s, transform 0.9s var(--ease-out-expo) 0.35s;
+}
+
+.app-ignited .control-dock {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.dock-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--accent-strong);
+}
+
+.dock-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--rule);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+ * 暗夜信签抽屉（点击 23 颗挂饰或许愿星后浮现）
+ * ============================================================ */
+.note-drawer {
+  position: fixed;
+  top: 50%;
+  right: 32px;
+  width: min(360px, calc(100vw - 48px));
+  z-index: 24;
+  padding: 28px 28px 24px;
+  border-radius: 14px;
+  background: var(--surface-panel);
+  border: 1px solid var(--rule);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+  transform: translate(18px, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s var(--ease-out-expo), transform 0.38s var(--ease-out-expo);
+}
+
+.note-drawer.open {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+}
+
+.note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.note-index {
+  font-family: var(--font-latin);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.close-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.close-btn:hover {
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+.close-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.note-title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.note-rule {
+  width: 32px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.55;
+  margin-bottom: 18px;
+}
+
+.note-body {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  line-height: 1.95;
+  letter-spacing: 0.04em;
+  color: rgba(242, 236, 225, 0.9);
+  user-select: text;
+}
+
+.note-foot {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.note-tag {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.note-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-arrow {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-arrow:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.nav-arrow svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+}
+
+/* ============================================================
+ * 通用模态遮罩（许愿 & 圣诞情书）
+ * ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 8, 10, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-out-expo), visibility 0.35s ease;
+}
+
+.modal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* 许愿弹窗 */
+.wish-dialog {
+  width: min(440px, 100%);
+  padding: 30px 28px 26px;
+  border-radius: 14px;
+  background: var(--surface-panel);
+  border: 1px solid var(--rule);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+  transform: translateY(14px);
+  transition: transform 0.38s var(--ease-out-expo);
+}
+
+.modal-backdrop.open .wish-dialog {
+  transform: translateY(0);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.dialog-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.dialog-desc {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+
+.wish-input {
+  width: 100%;
+  min-height: 104px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink);
+  caret-color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.75;
+  letter-spacing: 0.03em;
+  resize: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.wish-input::placeholder {
+  color: rgba(158, 176, 177, 0.72);
+}
+
+.wish-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.wish-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 20px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.wish-error {
+  color: #e69a9a;
+  min-height: 16px;
+}
+
+.wish-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.wish-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-ghost {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-ghost:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-primary {
+  padding: 9px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #161410;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.wish-list {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  max-height: 150px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+.wish-list-head {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.wish-list-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  color: rgba(242, 236, 225, 0.88);
+}
+
+.wish-list-item:last-child {
+  border-bottom: none;
+}
+
+.wish-list-date {
+  font-family: var(--font-latin);
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* ============================================================
+ * 压轴火漆情书（两阶段：火漆信封 -> 舒朗棉纸长信）
+ * ============================================================ */
+.letter-stage {
+  position: relative;
+  width: min(580px, 100%);
+  max-height: 86vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 阶段一：棉纸火漆信封 */
+.envelope-card {
+  position: relative;
+  width: min(440px, 92vw);
+  aspect-ratio: 1.56 / 1;
+  border-radius: 6px;
+  background: linear-gradient(155deg, #efe6d6 0%, #e1d4bd 100%);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 24px 24px;
+  overflow: hidden;
+  transition: opacity 0.45s ease, transform 0.55s var(--ease-out-expo);
+}
+
+.envelope-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(28deg, rgba(130, 106, 76, 0.08) 0%, transparent 48%),
+    linear-gradient(152deg, rgba(255, 255, 255, 0.32) 0%, transparent 45%);
+  clip-path: polygon(0 0, 100% 0, 50% 56%);
+  border-bottom: 1px solid rgba(120, 96, 68, 0.2);
+  pointer-events: none;
+}
+
+.envelope-flap-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 58%;
+  pointer-events: none;
+}
+
+.envelope-to {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: #544535;
+}
+
+.wax-seal-btn {
+  position: relative;
+  z-index: 3;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 1px solid rgba(120, 26, 38, 0.65);
+  background: radial-gradient(circle at 34% 30%, #bc3c4e 0%, #8e2131 58%, #63131f 100%);
+  color: #f6e2d0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 5px rgba(255, 210, 200, 0.28),
+    inset 0 -4px 8px rgba(42, 6, 12, 0.45),
+    0 10px 22px rgba(42, 12, 16, 0.42);
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease;
+}
+
+.wax-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 226, 208, 0.28);
+  pointer-events: none;
+}
+
+.wax-seal-btn:hover {
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 210, 200, 0.35),
+    inset 0 -4px 8px rgba(42, 6, 12, 0.45),
+    0 14px 28px rgba(42, 12, 16, 0.5);
+}
+
+.envelope-hint {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #6d5c4a;
+}
+
+.envelope-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  color: #6d5c4a;
+}
+
+.envelope-close:hover {
+  color: #2c241d;
+  border-color: rgba(109, 92, 74, 0.32);
+}
+
+.letter-stage.opened .envelope-card {
+  opacity: 0;
+  transform: scale(0.94) translateY(12px);
+  pointer-events: none;
+  position: absolute;
+}
+
+/* 阶段二：展开的棉纸情书 */
+.letter-paper {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 84vh;
+  overflow-y: auto;
+  padding: 46px 48px 40px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--paper-bg) 0%, var(--paper-bg-deep) 100%);
+  color: var(--paper-ink);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translateY(20px) scale(0.97);
+  pointer-events: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 96, 68, 0.35) transparent;
+  transition: opacity 0.55s var(--ease-out-expo) 0.12s, transform 0.6s var(--ease-out-expo) 0.12s;
+  user-select: text;
+}
+
+.letter-paper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.letter-paper::-webkit-scrollbar-thumb {
+  background: rgba(120, 96, 68, 0.35);
+  border-radius: 3px;
+}
+
+.letter-stage.opened .letter-paper {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.letter-stage:not(.opened) .letter-paper {
+  display: none;
+}
+
+.letter-close {
+  position: sticky;
+  float: right;
+  top: 0;
+  margin: -18px -20px 0 0;
+  color: var(--paper-muted);
+}
+
+.letter-close:hover {
+  color: var(--paper-ink);
+  border-color: var(--paper-rule);
+}
+
+.letter-salutation {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--paper-ink);
+}
+
+.letter-body p {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  line-height: 2.02;
+  letter-spacing: 0.04em;
+  color: #362c24;
+  text-align: justify;
+}
+
+.letter-signoff {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid var(--paper-rule);
+  text-align: right;
+}
+
+.letter-closing {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--paper-muted);
+}
+
+.letter-signature {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.22em;
+  color: var(--paper-ink);
+}
+
+.letter-date {
+  margin: 0;
+  font-family: var(--font-latin);
+  font-size: 13.5px;
+  letter-spacing: 0.1em;
+  color: var(--paper-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+ * 轻盈 Toast 提示
+ * ============================================================ */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 74px;
+  transform: translate(-50%, -10px);
+  z-index: 40;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--surface-panel);
+  border: 1px solid var(--rule);
+  color: var(--accent-strong);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out-expo);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ============================================================
+ * 响应式适配（手机竖屏 <= 720px）
+ * ============================================================ */
+@media (max-width: 720px) {
+  .hud-top {
+    padding: 16px 18px;
+  }
+
+  .brand-date {
+    display: none;
+  }
+
+  .hud-actions {
+    gap: 10px;
+  }
+
+  .progress-readout {
+    font-size: 11.5px;
+  }
+
+  .icon-toggle {
+    padding: 6px 11px;
+    font-size: 11.5px;
+  }
+
+  .prologue {
+    padding: 0 22px 13vh;
+  }
+
+  .ambient-hint {
+    bottom: 84px;
+    font-size: 11px;
+  }
+
+  .control-dock {
+    bottom: 18px;
+    max-width: calc(100vw - 24px);
+    padding: 4px;
+    gap: 0;
+  }
+
+  .dock-btn {
+    padding: 9px 12px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .dock-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .note-drawer {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: 16px;
+    width: auto;
+    padding: 22px 22px 18px;
+    transform: translateY(20px);
+  }
+
+  .note-drawer.open {
+    transform: translateY(0);
+  }
+
+  .note-title {
+    font-size: 21px;
+  }
+
+  .note-body {
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+
+  .letter-paper {
+    padding: 34px 24px 30px;
+    max-height: 82vh;
+  }
+
+  .letter-body p {
+    font-size: 14.5px;
+    line-height: 1.92;
+  }
+
+  .letter-close {
+    margin: -12px -6px 0 0;
+  }
+
+  .envelope-card {
+    padding: 20px 18px 18px;
+  }
+
+  .wax-seal-btn {
+    width: 72px;
+    height: 72px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 390px) {
+  .dock-btn span {
+    letter-spacing: 0.02em;
+  }
+
+  .dock-btn {
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
